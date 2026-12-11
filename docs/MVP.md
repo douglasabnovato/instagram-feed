@@ -1,6 +1,6 @@
 # MVP — instagram-feed (alô, uai)
 
-> Criado em 02/11/2026. Revisto em 03/11/2026, 15/11/2026, 16/11/2026 e 18/11/2026, nos ciclos do processo por repositório. Este arquivo é a fonte única do estado. Testado no Windows, com Node 24. Não houve teste com pessoas nem em aparelho real.
+> Criado em 02/11/2026. Revisto em 03/11/2026, 15/11/2026, 16/11/2026, 18/11/2026 e 11/12/2026 (estado da `master`, #117), nos ciclos do processo por repositório. Este arquivo é a fonte única do estado. Testado no Windows, com Node 24. Não houve teste com pessoas nem em aparelho real.
 
 **Nível:** Estudo (N1). Os critérios 5 e 7 não se aplicam e saem da conta: 10 critérios.
 
@@ -32,8 +32,8 @@ Até 10/11/2026, os critérios 3 e 8 constavam como "Atende" só com testes no j
 | 8 | Acessibilidade básica | axe e teclado | Atende: axe (WCAG A e AA) sem violações no feed com uma foto real e na publicação, dentro do teste de navegador; o primeiro Tab mostra o contorno de foco de 3px. O axe achou o nome do link da marca sem o texto visível (WCAG 2.5.3), corrigido. O app não tem tema escuro | `npm run test:e2e` (funções `semViolacoes` e teste de teclado em `frontend/e2e/fluxo.e2e.js`) | 15/11/2026 |
 | 9 | Segurança e conformidade | Riscos decididos | Atende: API e web sem alertas de produção; nenhuma URI com senha no código. Os usuários antigos do Atlas (com a senha no histórico) foram apagados pelo responsável em 15/11/2026 (#85). Os 33 alertas abertos do Dependabot em 18/11/2026 estão todos no `instarocket/package-lock.json` (7 críticos, 15 altos, 10 médios e 1 baixo), cobertos pela [ADR 0001](adr/0001-congelar-instarocket.md) (#88); eram 34 até o responsável mesclar o #102 em 17/11/2026. O app foi congelado por decisão do responsável e o risco foi aceito, porque nada dele vai para produção. Nenhum alerta em `backend/` nem em `frontend/` | `npm audit --omit=dev` em 18/11/2026: 0 em `backend/` e `frontend/`; `gh api "repos/douglasabnovato/instagram-feed/dependabot/alerts?state=open&per_page=100"` em 18/11/2026: 33, todos no `instarocket/package-lock.json`; #85 fechada em 15/11/2026; ADR 0001 (#113) | 18/11/2026 |
 | 10 | Entrega confiável | CI verde antes de entrar na principal | Atende: ruleset `principal-protegida` ativo na `master` (exige PR, bloqueia force push e exclusão); o workflow `CI` roda nos PRs para `master` e `developer/**` | `gh api repos/douglasabnovato/instagram-feed/rulesets`; #86 | 10/11/2026 |
-| 11 | Testes dos fluxos críticos | Testes automatizados no CI | Atende: 5 testes da API, 14 do web, 2 de navegador (job `e2e`) e o teste do app no CI, sem testes pulados | CI do PR do ciclo de 15/11/2026 | 15/11/2026 |
-| 12 | Documentação honesta | O README ensina a rodar, e os números estão certos | Atende: README com `npm run demo` e `npm run test:e2e` conferidos contra os `package.json`; traz o link publicado, conferido em 15/11/2026 | `Readme.md`, este arquivo | 15/11/2026 |
+| 11 | Testes dos fluxos críticos | Testes automatizados no CI | Atende: 5 testes da API, 14 do web, 2 de navegador (job `e2e`) e o teste do app no CI, sem testes pulados | CI do PR do ciclo de 15/11/2026; [run 44527877288](https://github.com/douglasabnovato/instagram-feed/actions/runs/44527877288) da `master` (PR #115): 5 da API, 14 do web, 2 de navegador e 1 do app, 0 skipped | 15/11/2026; 19/11/2026 |
+| 12 | Documentação honesta | O README ensina a rodar, e os números estão certos | Atende: README com `npm run demo` e `npm run test:e2e` conferidos contra os `package.json`; traz o link publicado, conferido em 15/11/2026 e de novo em 11/12/2026 (`curl`: site, `/health` e `/posts` com 200) | `Readme.md`, este arquivo | 15/11/2026; 11/12/2026 |
 
 ## 2. Hipótese (proposta)
 
