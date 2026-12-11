@@ -1,4 +1,4 @@
-> **Projeto de estudo.** Estado conferido em 15/11/2026: site e API no ar no Render (seção "Estado e próximos passos"). Detalhes em [docs/AVALIACAO.md](docs/AVALIACAO.md) e próximos passos em [docs/PLANO-ESTRATEGICO.md](docs/PLANO-ESTRATEGICO.md).
+> **Projeto de estudo.** Estado conferido em 11/12/2026: site e API no ar no Render (seção "Estado e próximos passos"). Detalhes em [docs/AVALIACAO.md](docs/AVALIACAO.md) e próximos passos em [docs/PLANO-ESTRATEGICO.md](docs/PLANO-ESTRATEGICO.md).
 
 <p align="center">
   <img alt="alô, uai" src="./frontend/src/assets/logo.svg" width="72px">
@@ -12,11 +12,12 @@
   <img alt="Feed do alô, uai na web" src="./docs/imagens/feed-web.jpg" width="700px">
 </p>
 
-## Estado e próximos passos (ciclo de 15/11/2026)
+## Estado e próximos passos (revisto em 11/12/2026)
 
-No ar em <https://alo-uai-web.onrender.com> (API: <https://alo-uai-api.onrender.com/health>), no plano gratuito do Render, com banco novo no MongoDB Atlas. Conferido em 15/11/2026: site, `/health` e `/posts` responderam 200, e uma publicação de teste apareceu no feed.
+No ar em <https://alo-uai-web.onrender.com> (API: <https://alo-uai-api.onrender.com/health>), no plano gratuito do Render, com banco novo no MongoDB Atlas. Conferido com `curl` em 11/12/2026, 20h45: site, `/health` (`{"status":"ok"}`) e `/posts` responderam 200. Na primeira tentativa, o `/health` não respondeu em 90 s (a API acordando no plano gratuito) e respondeu na segunda. Em 15/11/2026, uma publicação de teste apareceu no feed.
 
 **O que foi feito**
+- 19/11/2026: o ciclo de 18/11 entrou na `master` pelo [PR #115](https://github.com/douglasabnovato/instagram-feed/pull/115) (commit `96c8d00`, CI [run 44527877288](https://github.com/douglasabnovato/instagram-feed/actions/runs/44527877288) verde), com [#112](https://github.com/douglasabnovato/instagram-feed/issues/112) e [#113](https://github.com/douglasabnovato/instagram-feed/issues/113).
 - 18/11/2026: alertas do Dependabot conferidos (19h54): 33 abertos, todos no `instarocket/package-lock.json`, cobertos pela [ADR 0001](docs/adr/0001-congelar-instarocket.md) ([#113](https://github.com/douglasabnovato/instagram-feed/issues/113)). O teste de navegador aceita outras portas ([#112](https://github.com/douglasabnovato/instagram-feed/issues/112)).
 - 16/11/2026: alertas do Dependabot conferidos (12h01): 34 abertos, todos no `instarocket/package-lock.json`, o app congelado. A [ADR 0001](docs/adr/0001-congelar-instarocket.md) registra a mesma contagem e o risco aceito pelo responsável. Nenhum alerta em `backend/` nem em `frontend/`.
 - 15/11/2026: usuários antigos do Atlas revogados ([#85](https://github.com/douglasabnovato/instagram-feed/issues/85)); app móvel congelado por decisão do responsável ([#88](https://github.com/douglasabnovato/instagram-feed/issues/88), [ADR 0001](docs/adr/0001-congelar-instarocket.md)).
@@ -29,6 +30,10 @@ No ar em <https://alo-uai-web.onrender.com> (API: <https://alo-uai-api.onrender.
 
 **O que queremos fazer**
 - [#105](https://github.com/douglasabnovato/instagram-feed/issues/105) Migrar o app móvel para o Expo 57. O app está congelado desde 15/11/2026 ([ADR 0001](docs/adr/0001-congelar-instarocket.md)).
+- [#116](https://github.com/douglasabnovato/instagram-feed/issues/116) Testar o feed e a publicação no celular (375 px).
+- [#119](https://github.com/douglasabnovato/instagram-feed/issues/119) Triar os 33 alertas do Dependabot.
+- [#120](https://github.com/douglasabnovato/instagram-feed/issues/120) Baixar o LCP móvel de 2,9 s para até 2,5 s.
+- [#121](https://github.com/douglasabnovato/instagram-feed/issues/121) Decidir o /instarocket: migrar os testes para o jest 30 ou tirar a pasta do escopo.
 
 **Onde está a documentação**
 - Estado e critérios: [docs/MVP.md](docs/MVP.md).
