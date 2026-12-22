@@ -19,7 +19,7 @@ test("publica uma foto e curte pelo toque", async ({ page }) => {
   /* Sem espaço e no limite da API: 40 letras no autor, 60 no local e 30 na hashtag */
   const autor = `Maria${Date.now().toString(36)}`.padEnd(40, "m");
   const local = "Lagoa".padEnd(60, "a");
-  const hashtag = "minas".padEnd(30, "s");
+  const hashtag = "minas".padEnd(30, "m");
 
   await page.goto("/new");
   await expect(page.getByRole("heading", { name: "Nova publicação" })).toBeVisible();
@@ -41,6 +41,11 @@ test("publica uma foto e curte pelo toque", async ({ page }) => {
 
   /* O cartão esconde o que passa da borda: scrollWidth maior que clientWidth é texto cortado */
   expect(await post.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+
+  /* A 320 px, a hashtag de 30 letras largas só cabe com a quebra de linha */
+  await page.setViewportSize({ width: 320, height: 812 });
+  expect(await post.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  await page.setViewportSize({ width: 375, height: 812 });
 
   const curtir = post.getByRole("button", { name: `Curtir a foto de ${autor}` });
   await curtir.scrollIntoViewIfNeeded();
