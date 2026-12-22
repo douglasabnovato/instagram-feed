@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { io } from "socket.io-client";
 import { api, API_URL } from "../lib/api";
+import { PAGE_SIZE, PRIMEIRA_PAGINA } from "../lib/anteciparFeed";
 import { corDoAvatar, iniciais, separarHashtags, tempoRelativo } from "../lib/format";
 import Icon from "../components/Icon";
 import "./Feed.css";
@@ -11,9 +12,6 @@ import "./Feed.css";
 export function upsert(feed, post) {
   return feed.some((p) => p._id === post._id) ? feed.map((p) => (p._id === post._id ? post : p)) : [post, ...feed];
 }
-
-/* Tamanho da página pedida à API (o padrão do servidor também é 20) */
-export const PAGE_SIZE = 20;
 
 /* Junta a página seguinte ao fim do feed, sem repetir posts */
 export function appendPage(feed, page) {
@@ -40,7 +38,7 @@ export default function Feed() {
     let caiu = false;
     /* Primeira carga: a primeira página vira o feed */
     setState({ loading: true, error: "" });
-    api(`/posts?limit=${PAGE_SIZE}`)
+    api(PRIMEIRA_PAGINA)
       .then((posts) => {
         if (!alive) return;
         setFeed(posts);
@@ -49,7 +47,7 @@ export default function Feed() {
       })
       .catch((err) => alive && setState({ loading: false, error: err.message }));
     /* Depois de reconectar: busca a primeira página e junta ao que já está na tela */
-    const atualizar = () => api(`/posts?limit=${PAGE_SIZE}`)
+    const atualizar = () => api(PRIMEIRA_PAGINA)
       .then((posts) => alive && setFeed((f) => mergeFirstPage(f, posts)))
       .catch((err) => alive && setState((s) => ({ ...s, error: `O feed pode estar desatualizado. ${err.message}` })));
     const socket = io(API_URL);
@@ -120,7 +118,7 @@ export default function Feed() {
         <p className="notice" role="status">Tempo real desconectado. Tentando reconectar…</p>
       )}
       {state.loading && feed.length === 0 && (
-        <p className="notice" role="status">Carregando o feed… Na versão gratuita, o servidor pode levar até 1 minuto para acordar.</p>
+        <p className="notice carregando" role="status">Carregando o feed… Na versão gratuita, o servidor pode levar até 1 minuto para acordar.</p>
       )}
       {!state.loading && !state.error && feed.length === 0 && (
         <p className="notice"><strong>Tá quietim por aqui.</strong>Nenhuma publicação ainda. <Link to="/new">Publique a primeira foto</Link>.</p>

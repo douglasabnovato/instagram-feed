@@ -6,6 +6,9 @@ section#post-list {
   padding: 8px 20px 0;
 }
 
+/* A espera já ocupa a altura da tela: sem isso, o rodapé aparece e pula quando o feed chega (#120) */
+section#post-list .carregando { min-height: 100vh; }
+
 section#post-list .post {
   background: var(--cartao);
   border: 1px solid var(--linha);
@@ -40,6 +43,8 @@ section#post-list .author { font-weight: 700; }
 section#post-list .meta { font-size: 13px; color: var(--texto-suave); }
 
 section#post-list .photo {
+  /* Reserva o lugar da foto enquanto ela carrega; depois vale a proporção dela (#120) */
+  aspect-ratio: auto 1 / 1;
   width: 100%;
   height: auto;
   display: block;
