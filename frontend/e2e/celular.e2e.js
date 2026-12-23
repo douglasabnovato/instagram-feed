@@ -8,11 +8,11 @@ test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true
 const FOTO = fileURLToPath(new URL("./fixtures/foto.png", import.meta.url));
 
 /* axe sem violações (WCAG 2.1 A e AA) e página da largura da tela */
-async function confereTela(page) {
+async function confereTela(page, esperada = 375) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   const largura = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-  expect(largura).toEqual([375, 375]);
+  expect(largura).toEqual([esperada, esperada]);
 }
 
 test("publica uma foto e curte pelo toque", async ({ page }) => {
@@ -45,6 +45,7 @@ test("publica uma foto e curte pelo toque", async ({ page }) => {
   /* A 320 px, a hashtag de 30 letras largas só cabe com a quebra de linha */
   await page.setViewportSize({ width: 320, height: 812 });
   expect(await post.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  await confereTela(page, 320);
   await page.setViewportSize({ width: 375, height: 812 });
 
   const curtir = post.getByRole("button", { name: `Curtir a foto de ${autor}` });
@@ -79,5 +80,27 @@ test("carrega mais fotos pelo toque", async ({ page }) => {
   await expect(page.locator("article.post")).toHaveCount(21);
   await expect(page.getByAltText("Foto de Ana: Foto simulada 21")).toBeAttached();
   await expect(mais).toHaveCount(0);
+});
+
+test("a foto reserva o lugar antes de chegar, e o feed não salta (#120)", async ({ page }) => {
+  let soltar;
+  const liberada = new Promise((resolve) => { soltar = resolve; });
+  await page.route("**/foto-lenta.png", async (rota) => {
+    await liberada;
+    await rota.fulfill({ path: FOTO });
+  });
+  await page.route(/\/posts\?/, (rota) => rota.fulfill({
+    json: [{ _id: "lenta", author: "Ana", place: "Ouro Preto", description: "Foto lenta", hashtags: "", likes: 0, image_url: "/foto-lenta.png", createdAt: "2026-01-31T12:00:00.000Z" }],
+  }));
+
+  await page.goto("/");
+  const foto = page.getByAltText("Foto de Ana: Foto lenta");
+  await expect(foto).toBeAttached();
+  const { width, height } = await foto.evaluate((el) => el.getBoundingClientRect().toJSON());
+  expect(width).toBeGreaterThan(300);
+  expect(Math.abs(height - width), `foto ainda sem chegar: ${width} × ${height}`).toBeLessThanOrEqual(1);
+
+  soltar();
+  await expect.poll(() => foto.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
 });
 /* Fim de celular.e2e.js */
