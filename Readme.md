@@ -75,9 +75,12 @@ O alô, uai é um feed de fotos com identidade própria, inspirado no jeito mine
 ## 🎨 Layout
 
 <p align="center" style="display: flex; align-items: flex-start; justify-content: center;">
-  <img alt="Formulário de nova publicação" src="./docs/imagens/publicar-web.jpg" width="480px">
-  <img alt="Feed no celular" src="./docs/imagens/feed-mobile.jpg" width="220px">
+  <img alt="Nova publicação no computador: o espaço da foto e os campos nome, lugar, causo e hashtags" src="./docs/imagens/publicar-computador-2026-12-26.jpg" width="480px">
+  <img alt="Nova publicação no celular, a 375 px, com os mesmos campos vazios" src="./docs/imagens/publicar-celular-2026-12-26.jpg" width="220px">
+  <img alt="Feed no celular, com uma foto e as curtidas" src="./docs/imagens/feed-mobile.jpg" width="220px">
 </p>
+
+*Nova publicação: site no ar em 26/12/2026; nada foi enviado. O feed, aqui e no topo, é de setembro de 2026: no plano gratuito, as fotos enviadas somem quando o servidor reinicia.*
 
 **Paleta**
 
