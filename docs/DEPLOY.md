@@ -53,7 +53,7 @@ Recomendação para o lote (my-money-app, aircnc e alô, uai): **um único clust
 
 ### Limitações conhecidas do plano gratuito
 
-- **Imagens em disco temporário**: o Render Free apaga o disco a cada deploy e a cada vez que a API dorme e acorda. As fotos publicadas no ar somem (o post continua no banco, com a imagem quebrada). As imagens versionadas em `backend/uploads/resized/` continuam sendo servidas, porque vêm junto com o código. Guardar as imagens num serviço externo gratuito (Cloudinary) é uma decisão sua, não implementada.
+- **Imagens em disco temporário**: o Render Free apaga o disco a cada deploy e a cada vez que a API dorme e acorda. As fotos publicadas no ar somem (o post continua no banco, com um aviso no lugar da foto). As imagens versionadas em `backend/uploads/resized/` continuam sendo servidas, porque vêm junto com o código. Guardar as imagens num serviço externo gratuito (Cloudinary) é uma decisão sua, não implementada.
 - A API dorme após 15 min sem acesso e leva cerca de 1 min para acordar; o feed pode mostrar erro na primeira visita do dia.
 - As 750 horas gratuitas por mês são da conta inteira do Render (o site estático não consome essas horas).
 - Atlas M0: 512 MB, compartilhados entre os bancos do cluster.

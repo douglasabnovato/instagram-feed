@@ -63,7 +63,7 @@ export default function New() {
           <input id={name} type="text" name={name} maxLength={max} placeholder={hint} value={form[name]} onChange={(e) => setForm({ ...form, [name]: e.target.value })} />
         </div>
       ))}
-      <p className="aviso">Demonstração pública: não envie fotos de pessoas nem dados pessoais. As publicações somem quando o servidor reinicia.</p>
+      <p className="aviso">Demonstração pública: não envie fotos de pessoas nem dados pessoais. As fotos somem quando o servidor reinicia.</p>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="submit" disabled={busy}>{busy ? "Publicando…" : "Publicar"}</button>
     </form>

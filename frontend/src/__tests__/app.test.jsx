@@ -1,6 +1,6 @@
 /* Testes do alô, uai (web): feed com estados, curtida, publicação, marca e formatação dos posts */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, cleanup, act, waitFor } from "@testing-library/react";
+import { render, screen, cleanup, act, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "../App";
@@ -50,6 +50,19 @@ describe("feed", () => {
     await userEvent.click(screen.getByRole("button", { name: "Curtir a foto de Douglas" }));
     expect(await screen.findByText("2 curtidas")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Curtir a foto de Douglas" }).className).toContain("liked");
+  });
+
+  it("foto que falha vira aviso, e o resto do post continua (#146)", async () => {
+    routes["GET /posts"] = [200, [POST]];
+    routes["POST /posts/p1/like"] = [200, { ...POST, likes: 2 }];
+    renderAt("/");
+    fireEvent.error(await screen.findByAltText("Foto de Douglas: Pão de queijo"));
+    expect(screen.getAllByText("Esta foto não está mais guardada")).toHaveLength(1);
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByText("Pão de queijo")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Curtir a foto de Douglas" }));
+    expect(await screen.findByText("2 curtidas")).toBeTruthy();
+    expect(screen.getByText("Esta foto não está mais guardada")).toBeTruthy();
   });
 
   it("feed vazio e erro de conexão têm mensagem", async () => {

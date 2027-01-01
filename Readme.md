@@ -17,7 +17,8 @@
 No ar em <https://alo-uai-web.onrender.com> (API: <https://alo-uai-api.onrender.com/health>), no plano gratuito do Render, com banco novo no MongoDB Atlas. Conferido com `curl` em 31/12/2026, 23h01: o site e o `/health` responderam 200; a API levou 21 s para acordar. Em 15/11/2026, uma publicação de teste apareceu no feed.
 
 **O que foi feito**
-- 31/12/2026: a página pede o feed antes de baixar o JavaScript e reserva o lugar da foto, para o conteúdo chegar antes e não saltar ([#120](https://github.com/douglasabnovato/instagram-feed/issues/120); em rede lenta simulada, o LCP foi de 2,7 s para 2,2 s e o CLS, de 0,86 para 0,08; falta medir no site publicado).
+- 31/12/2026: enquanto o feed carrega, aparece um cartão de espera ([#145](https://github.com/douglasabnovato/instagram-feed/issues/145)); quando a foto não está mais no servidor, um aviso ocupa o lugar dela ([#146](https://github.com/douglasabnovato/instagram-feed/issues/146)).
+- 31/12/2026: a página pede o feed antes de baixar o JavaScript e reserva o lugar da foto, para o conteúdo chegar antes e não saltar ([#120](https://github.com/douglasabnovato/instagram-feed/issues/120); no site publicado, em rede lenta simulada, o LCP foi de 2,0 s, mas com a única foto do feed em 404, o que pode ter ajudado; falta medir com uma foto de verdade e com o Lighthouse).
 - 31/12/2026: texto comprido não é mais cortado no cartão, com teste do feed e da publicação em 375 px, pelo toque ([#116](https://github.com/douglasabnovato/instagram-feed/issues/116), [PR #143](https://github.com/douglasabnovato/instagram-feed/pull/143)).
 - 31/12/2026: o critério 9 do MVP voltou a Parcial, pelos alertas abertos da API e da web ([PR #142](https://github.com/douglasabnovato/instagram-feed/pull/142)).
 - 19/11/2026: [#112](https://github.com/douglasabnovato/instagram-feed/issues/112) e [#113](https://github.com/douglasabnovato/instagram-feed/issues/113), dos itens de 18/11, entraram na `master` pelo [PR #115](https://github.com/douglasabnovato/instagram-feed/pull/115) (commit `96c8d00`, CI [run 44527877288](https://github.com/douglasabnovato/instagram-feed/actions/runs/44527877288) verde).
@@ -34,7 +35,7 @@ No ar em <https://alo-uai-web.onrender.com> (API: <https://alo-uai-api.onrender.
 **O que queremos fazer**
 - [#105](https://github.com/douglasabnovato/instagram-feed/issues/105) Migrar o app móvel para o Expo 57. O app está congelado desde 15/11/2026 ([ADR 0001](docs/adr/0001-congelar-instarocket.md)).
 - [#119](https://github.com/douglasabnovato/instagram-feed/issues/119) Triar os alertas do Dependabot.
-- [#120](https://github.com/douglasabnovato/instagram-feed/issues/120) Medir o LCP no site publicado e chegar a até 2,5 s no celular.
+- [#120](https://github.com/douglasabnovato/instagram-feed/issues/120) Confirmar o LCP de até 2,5 s e o desempenho de 90 no Lighthouse.
 - [#121](https://github.com/douglasabnovato/instagram-feed/issues/121) Decidir o `instarocket/`: migrar os testes para o jest 30 ou tirar a pasta do escopo.
 
 **Onde está a documentação**
