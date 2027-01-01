@@ -19,7 +19,7 @@ export default function App() {
       </main>
       <footer id="site-footer">
         <p>alô, uai · projeto de estudo fullstack com React, Express, MongoDB e Socket.IO.</p>
-        <p>Demonstração pública: não envie fotos de pessoas. As publicações somem quando o servidor reinicia.</p>
+        <p>Demonstração pública: não envie fotos de pessoas. As fotos somem quando o servidor reinicia.</p>
       </footer>
     </>
   );

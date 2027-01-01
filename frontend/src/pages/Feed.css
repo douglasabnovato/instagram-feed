@@ -4,10 +4,9 @@ section#post-list {
   max-width: 600px;
   margin: 0 auto;
   padding: 8px 20px 0;
+  /* O feed ocupa sempre a altura da tela: sem isso, o rodapé aparece ou pula quando os posts chegam (#120, #145) */
+  min-height: 100vh;
 }
-
-/* A espera já ocupa a altura da tela: sem isso, o rodapé aparece e pula quando o feed chega (#120) */
-section#post-list .carregando { min-height: 100vh; }
 
 section#post-list .post {
   background: var(--cartao);
@@ -54,6 +53,31 @@ section#post-list .photo {
   display: block;
   background: var(--linha);
 }
+
+/* Aviso no lugar da foto que falhou (#146) e texto da espera (#145), no centro do mesmo quadrado */
+section#post-list .sem-foto,
+section#post-list .espera .photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  color: var(--cafe);
+}
+
+/* Cartão de espera: barras no lugar dos textos, com pulso leve só para quem não pediu menos movimento (#145) */
+section#post-list .espera .user-info { flex: 1; gap: 8px; min-height: 42px; justify-content: center; }
+section#post-list .espera .avatar { background: var(--linha); box-shadow: none; }
+section#post-list .barra { display: block; height: 12px; width: 60%; border-radius: 6px; background: var(--linha); }
+section#post-list .barra.curta { width: 35%; }
+section#post-list .espera footer { display: grid; gap: 14px; padding-top: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+  section#post-list .barra,
+  section#post-list .espera .avatar { animation: espera 1.6s ease-in-out infinite; }
+}
+@keyframes espera { 50% { opacity: 0.5; } }
 
 section#post-list .post footer { padding: 12px 16px 16px; }
 section#post-list .actions { display: flex; align-items: center; gap: 8px; }

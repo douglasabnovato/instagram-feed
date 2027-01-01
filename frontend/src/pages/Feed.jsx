@@ -24,6 +24,36 @@ export function mergeFirstPage(feed, page) {
   return [...page].reverse().reduce((f, p) => upsert(f, p), feed);
 }
 
+/* Foto do post; se o arquivo não vier (o servidor gratuito perde as fotos ao reiniciar), um aviso ocupa o mesmo espaço (#146) */
+function Foto({ post }) {
+  const [falhou, setFalhou] = useState(false);
+  if (falhou) {
+    return (
+      <div className="photo sem-foto">
+        <Icon name="image" size={32} />
+        <p>Esta foto não está mais guardada</p>
+      </div>
+    );
+  }
+  return <img className="photo" src={post.image_url} alt={`Foto de ${post.author}${post.description ? `: ${post.description}` : ""}`} loading="lazy" width="560" onError={() => setFalhou(true)} />;
+}
+
+/* Cartão de espera: a forma de um post, no lugar onde o primeiro vai aparecer. O leitor de tela lê só o aviso (#145) */
+function CartaoDeEspera() {
+  return (
+    <div className="post espera">
+      <header aria-hidden="true">
+        <span className="avatar" />
+        <div className="user-info"><span className="barra" /><span className="barra curta" /></div>
+      </header>
+      <div className="photo">
+        <p role="status">Carregando o feed… Na versão gratuita, o servidor pode levar até 1 minuto para acordar.</p>
+      </div>
+      <footer aria-hidden="true"><span className="barra curta" /><span className="barra" /></footer>
+    </div>
+  );
+}
+
 /* Lista de posts com estados de carregamento, vazio e erro */
 export default function Feed() {
   const [feed, setFeed] = useState([]);
@@ -117,9 +147,7 @@ export default function Feed() {
       {conexao === "desconectado" && (
         <p className="notice" role="status">Tempo real desconectado. Tentando reconectar…</p>
       )}
-      {state.loading && feed.length === 0 && (
-        <p className="notice carregando" role="status">Carregando o feed… Na versão gratuita, o servidor pode levar até 1 minuto para acordar.</p>
-      )}
+      {state.loading && feed.length === 0 && <CartaoDeEspera />}
       {!state.loading && !state.error && feed.length === 0 && (
         <p className="notice"><strong>Tá quietim por aqui.</strong>Nenhuma publicação ainda. <Link to="/new">Publique a primeira foto</Link>.</p>
       )}
@@ -137,7 +165,7 @@ export default function Feed() {
                 </span>
               </div>
             </header>
-            <img className="photo" src={post.image_url} alt={`Foto de ${post.author}${post.description ? `: ${post.description}` : ""}`} loading="lazy" width="560" />
+            <Foto key={post.image_url} post={post} />
             <footer>
               <div className="actions">
                 <button

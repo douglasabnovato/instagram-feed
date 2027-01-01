@@ -103,4 +103,74 @@ test("a foto reserva o lugar antes de chegar, e o feed não salta (#120)", async
   soltar();
   await expect.poll(() => foto.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
 });
+
+const POST_SIMULADO = { _id: "simulado", author: "Ana", place: "Ouro Preto", description: "Foto simulada", hashtags: "#minas", likes: 0, image_url: "/foto-simulada.png", createdAt: "2026-01-31T12:00:00.000Z" };
+const caixa = (locator) => locator.evaluate((el) => { const { x, y, width, height } = el.getBoundingClientRect(); return { x, y, width, height }; });
+
+test("o cartão de espera fica no lugar do primeiro post, e nada salta quando o feed chega (#145)", async ({ page }) => {
+  let soltar;
+  const liberado = new Promise((resolve) => { soltar = resolve; });
+  /* Sem tempo real: o aviso de conexão não entra na conta */
+  await page.route("**/socket.io/**", () => undefined);
+  await page.route("**/foto-simulada.png", (rota) => rota.fulfill({ path: FOTO }));
+  await page.route(/\/posts\?/, async (rota) => {
+    await liberado;
+    await rota.fulfill({ json: [POST_SIMULADO] });
+  });
+  await page.goto("/");
+
+  const espera = page.locator(".espera");
+  await expect(espera.getByRole("status")).toContainText("Carregando o feed…");
+  /* O leitor de tela encontra só o aviso: as barras ficam escondidas dele */
+  await expect(page.locator("#post-list")).toMatchAriaSnapshot(`
+    - heading "Feed de fotos" [level=1]
+    - status: /Carregando o feed…/
+  `);
+  await expect(page.locator("#site-footer")).not.toBeInViewport();
+  const animacoes = () => espera.evaluate((el) => el.getAnimations({ subtree: true }).length);
+  expect(await animacoes()).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await animacoes()).toBe(0);
+  await confereTela(page);
+  const antes = [await caixa(espera), await caixa(espera.locator(".photo"))];
+
+  soltar();
+  const post = page.locator("article.post");
+  await expect(post).toBeVisible();
+  await expect(espera).toHaveCount(0);
+  const depois = [await caixa(post), await caixa(post.locator(".photo"))];
+  expect([depois[0].x, depois[0].y, depois[0].width]).toEqual([antes[0].x, antes[0].y, antes[0].width]);
+  /* A altura das letras muda um pouco entre sistemas: até 4 px */
+  for (const lado of ["x", "y", "width", "height"]) expect(Math.abs(depois[1][lado] - antes[1][lado]), lado).toBeLessThanOrEqual(4);
+  /* Com um post só, o rodapé não pode subir para a tela quando o feed chega */
+  await expect(page.locator("#site-footer")).not.toBeInViewport();
+});
+
+test("foto em 404 vira aviso no mesmo espaço, e a curtida continua (#146)", async ({ page }) => {
+  let soltar;
+  const liberada = new Promise((resolve) => { soltar = resolve; });
+  await page.route("**/socket.io/**", () => undefined);
+  await page.route(/\/posts\?/, (rota) => rota.fulfill({ json: [POST_SIMULADO] }));
+  await page.route("**/posts/simulado/like", (rota) => rota.fulfill({ json: { ...POST_SIMULADO, likes: 1 } }));
+  await page.route("**/foto-simulada.png", async (rota) => {
+    await liberada;
+    await rota.fulfill({ status: 404, body: "" });
+  });
+  await page.goto("/");
+  const post = page.locator("article.post");
+  await expect(post.locator("img.photo")).toBeAttached();
+  const antes = await caixa(post);
+
+  soltar();
+  await expect(post.getByText("Esta foto não está mais guardada")).toBeVisible();
+  await expect(post.locator("img")).toHaveCount(0);
+  const depois = await caixa(post);
+  for (const lado of ["y", "width", "height"]) expect(Math.abs(depois[lado] - antes[lado]), lado).toBeLessThanOrEqual(1);
+  await expect(post.getByText("Foto simulada")).toBeVisible();
+  await post.getByRole("button", { name: "Curtir a foto de Ana" }).tap();
+  await expect(post.getByText("1 curtida")).toBeVisible();
+  await confereTela(page);
+  await page.setViewportSize({ width: 320, height: 812 });
+  await confereTela(page, 320);
+});
 /* Fim de celular.e2e.js */
