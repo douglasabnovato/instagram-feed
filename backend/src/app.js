@@ -20,8 +20,8 @@ function createApp({ repo, config, emit = () => undefined }) {
   const postLimit = rateLimit({ windowMs: 15 * 60_000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false, message: { errors: ["Muitas publicações. Aguarde alguns minutos."] } });
   const likeLimit = rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: "draft-7", legacyHeaders: false, message: { errors: ["Muitas curtidas seguidas. Aguarde um pouco."] } });
 
-  /* Post no formato público, com URL absoluta da imagem */
-  const out = (p) => ({ _id: p._id, author: p.author, place: p.place, description: p.description, hashtags: p.hashtags, likes: p.likes, createdAt: p.createdAt, image_url: `${config.publicUrl}/files/${p.image}` });
+  /* Post no formato público, com URL absoluta da imagem; publicação antiga não tem as medidas, e elas ficam fora da resposta (#148) */
+  const out = (p) => ({ _id: p._id, author: p.author, place: p.place, description: p.description, hashtags: p.hashtags, likes: p.likes, createdAt: p.createdAt, image_url: `${config.publicUrl}/files/${p.image}`, image_width: p.imageWidth, image_height: p.imageHeight });
 
   app.get("/health", (req, res) => res.json({ status: "ok" }));
 
@@ -47,7 +47,7 @@ function createApp({ repo, config, emit = () => undefined }) {
       if (err.status === 400) return res.status(400).json({ errors: [err.message] });
       throw err;
     }
-    const post = out(await repo.create({ ...r.data, image }));
+    const post = out(await repo.create({ ...r.data, image: image.name, imageWidth: image.width, imageHeight: image.height }));
     emit("post", post);
     res.status(201).json(post);
   });

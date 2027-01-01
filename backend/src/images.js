@@ -7,7 +7,7 @@ const { randomUUID } = require("node:crypto");
 const MAX_BYTES = 5 * 1024 * 1024;
 const FORMATS = new Set(["jpeg", "png", "webp", "heif", "gif"]);
 
-/* Converte o buffer enviado e devolve o nome do arquivo gravado; lança erro 400 se não for imagem */
+/* Converte o buffer enviado e devolve o nome do arquivo gravado e as medidas dele, já com a rotação (#148); lança erro 400 se não for imagem */
 async function saveImage(buffer, dir) {
   let meta;
   try { meta = await sharp(buffer).metadata(); } catch { meta = null; }
@@ -18,8 +18,8 @@ async function saveImage(buffer, dir) {
   }
   fs.mkdirSync(dir, { recursive: true });
   const name = `${Date.now()}-${randomUUID().slice(0, 8)}.jpg`;
-  await sharp(buffer).rotate().resize({ width: 500, withoutEnlargement: true }).jpeg({ quality: 70, mozjpeg: true }).toFile(path.join(dir, name));
-  return name;
+  const { width, height } = await sharp(buffer).rotate().resize({ width: 500, withoutEnlargement: true }).jpeg({ quality: 70, mozjpeg: true }).toFile(path.join(dir, name));
+  return { name, width, height };
 }
 
 module.exports = { saveImage, MAX_BYTES };

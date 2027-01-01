@@ -46,15 +46,15 @@ section#post-list .author { font-weight: 700; }
 section#post-list .meta { font-size: 13px; color: var(--texto-suave); }
 
 section#post-list .photo {
-  /* Reserva o lugar da foto enquanto ela carrega; depois vale a proporção dela (#120) */
-  aspect-ratio: auto 1 / 1;
+  /* Reserva o lugar da foto enquanto ela carrega; depois vale a proporção dela (#120). Com as medidas guardadas, o Feed.jsx troca o quadrado por elas, em --forma (#148) */
+  aspect-ratio: auto var(--forma, 1 / 1);
   width: 100%;
   height: auto;
   display: block;
   background: var(--linha);
 }
 
-/* Aviso no lugar da foto que falhou (#146) e texto da espera (#145), no centro do mesmo quadrado */
+/* Aviso no lugar da foto que falhou (#146) e texto da espera (#145), no centro do mesmo espaço */
 section#post-list .sem-foto,
 section#post-list .espera .photo {
   display: flex;
@@ -66,6 +66,9 @@ section#post-list .espera .photo {
   text-align: center;
   color: var(--cafe);
 }
+
+/* Sem o "auto", a proporção conta a margem interna: o aviso fica do tamanho exato da foto que faltou (#148) */
+section#post-list .sem-foto { aspect-ratio: var(--forma, 1 / 1); }
 
 /* Cartão de espera: barras no lugar dos textos, com pulso leve só para quem não pediu menos movimento (#145) */
 section#post-list .espera .user-info { flex: 1; gap: 8px; min-height: 42px; justify-content: center; }

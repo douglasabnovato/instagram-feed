@@ -12,11 +12,12 @@
   <img alt="Feed do alô, uai na web" src="./docs/imagens/feed-web.jpg" width="700px">
 </p>
 
-## Estado e próximos passos (revisto em 31/12/2026)
+## Estado e próximos passos (revisto em 01/01/2027)
 
 No ar em <https://alo-uai-web.onrender.com> (API: <https://alo-uai-api.onrender.com/health>), no plano gratuito do Render, com banco novo no MongoDB Atlas. Conferido com `curl` em 31/12/2026, 23h01: o site e o `/health` responderam 200; a API levou 21 s para acordar. Em 15/11/2026, uma publicação de teste apareceu no feed.
 
 **O que foi feito**
+- 01/01/2027: a API guarda a largura e a altura da foto, e o cartão já nasce na altura certa para foto em pé ou deitada. Publicação antiga, sem as medidas, continua com o lugar quadrado ([#148](https://github.com/douglasabnovato/instagram-feed/issues/148)).
 - 31/12/2026: enquanto o feed carrega, aparece um cartão de espera ([#145](https://github.com/douglasabnovato/instagram-feed/issues/145)); quando a foto não está mais no servidor, um aviso ocupa o lugar dela ([#146](https://github.com/douglasabnovato/instagram-feed/issues/146)).
 - 31/12/2026: a página pede o feed antes de baixar o JavaScript e reserva o lugar da foto, para o conteúdo chegar antes e não saltar ([#120](https://github.com/douglasabnovato/instagram-feed/issues/120); no site publicado, em rede lenta simulada, o LCP foi de 2,0 s, mas com a única foto do feed em 404, o que pode ter ajudado; falta medir com uma foto de verdade e com o Lighthouse).
 - 31/12/2026: texto comprido não é mais cortado no cartão, com teste do feed e da publicação em 375 px, pelo toque ([#116](https://github.com/douglasabnovato/instagram-feed/issues/116), [PR #143](https://github.com/douglasabnovato/instagram-feed/pull/143)).
