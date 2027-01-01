@@ -4,7 +4,9 @@ import { render, screen, cleanup, act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "../App";
-import { upsert, appendPage, mergeFirstPage, PAGE_SIZE } from "../pages/Feed";
+import { upsert, appendPage, mergeFirstPage } from "../pages/Feed";
+import { PAGE_SIZE, tagsDoFeed } from "../lib/anteciparFeed";
+import { API_URL } from "../lib/api";
 import { corDoAvatar, iniciais, separarHashtags, tempoRelativo } from "../lib/format";
 
 /* Socket falso: guarda os ouvintes para o teste disparar "disconnect" e "connect" */
@@ -184,6 +186,22 @@ describe("tempo real", () => {
     expect(screen.getByText("Tempo real desconectado. Tentando reconectar…")).toBeTruthy();
     act(() => socket.fire("disconnect", "io server disconnect"));
     expect(socket.connect).toHaveBeenCalled();
+  });
+});
+
+describe("feed adiantado no index.html (#120)", () => {
+  it("o preload pede o mesmo endereço que o feed pede ao abrir", async () => {
+    routes["GET /posts"] = [200, [POST]];
+    renderAt("/");
+    await screen.findByText("Douglas", { selector: "header .author" });
+    const preload = tagsDoFeed(API_URL).find((t) => t.attrs.rel === "preload");
+    expect(preload.attrs).toMatchObject({ as: "fetch", crossorigin: "" });
+    expect(globalThis.fetch.mock.calls[0][0]).toBe(preload.attrs.href);
+  });
+
+  it("tira a barra do fim do endereço e não cria tags sem ele", () => {
+    expect(tagsDoFeed("https://api.exemplo.test/").map((t) => t.attrs.href)).toEqual(["https://api.exemplo.test", "https://api.exemplo.test/posts?limit=20"]);
+    expect(tagsDoFeed(undefined)).toEqual([]);
   });
 });
 /* Fim de app.test.jsx */

@@ -81,4 +81,26 @@ test("carrega mais fotos pelo toque", async ({ page }) => {
   await expect(page.getByAltText("Foto de Ana: Foto simulada 21")).toBeAttached();
   await expect(mais).toHaveCount(0);
 });
+
+test("a foto reserva o lugar antes de chegar, e o feed não salta (#120)", async ({ page }) => {
+  let soltar;
+  const liberada = new Promise((resolve) => { soltar = resolve; });
+  await page.route("**/foto-lenta.png", async (rota) => {
+    await liberada;
+    await rota.fulfill({ path: FOTO });
+  });
+  await page.route(/\/posts\?/, (rota) => rota.fulfill({
+    json: [{ _id: "lenta", author: "Ana", place: "Ouro Preto", description: "Foto lenta", hashtags: "", likes: 0, image_url: "/foto-lenta.png", createdAt: "2026-01-31T12:00:00.000Z" }],
+  }));
+
+  await page.goto("/");
+  const foto = page.getByAltText("Foto de Ana: Foto lenta");
+  await expect(foto).toBeAttached();
+  const { width, height } = await foto.evaluate((el) => el.getBoundingClientRect().toJSON());
+  expect(width).toBeGreaterThan(300);
+  expect(Math.abs(height - width), `foto ainda sem chegar: ${width} × ${height}`).toBeLessThanOrEqual(1);
+
+  soltar();
+  await expect.poll(() => foto.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+});
 /* Fim de celular.e2e.js */
