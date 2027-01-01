@@ -40,9 +40,32 @@ describe("posts", () => {
     const meta = await sharp(file).metadata();
     assert.equal(meta.format, "jpeg");
     assert.equal(meta.width, 500);
+    assert.deepEqual([r.body.image_width, r.body.image_height], [meta.width, meta.height]);
     assert.equal(events[0][0], "post");
     const served = await request(app).get(`/files/${path.basename(file)}`);
     assert.equal(served.status, 200);
+  });
+
+  test("guarda as medidas da foto gerada, em pé e deitada, inclusive quando a câmera só marca a rotação (#148)", async () => {
+    const foto = (width, height) => sharp({ create: { width, height, channels: 3, background: "#2f6b4f" } }).jpeg();
+    const medidas = async (file) => { const { body } = await publish({}, file); return [body.image_width, body.image_height]; };
+    assert.deepEqual(await medidas(await foto(600, 1200).toBuffer()), [500, 1000]);
+    assert.deepEqual(await medidas(await foto(1200, 600).toBuffer()), [500, 250]);
+    /* Deitada no arquivo, com a marca "gire 90 graus": quem vê, vê em pé */
+    assert.deepEqual(await medidas(await foto(1200, 600).withMetadata({ orientation: 6 }).toBuffer()), [500, 1000]);
+    /* Menor que 500 px não é ampliada */
+    assert.deepEqual(await medidas(await foto(300, 200).toBuffer()), [300, 200]);
+    const { body } = await request(app).get("/posts").query({ limit: 1 });
+    assert.deepEqual([body[0].image_width, body[0].image_height], [300, 200]);
+  });
+
+  test("publicação antiga, sem as medidas, sai sem elas no feed (#148)", async () => {
+    const repo = createMemoryRepo();
+    await repo.create({ author: "Ana", image: "antiga.jpg" });
+    const antigo = createApp({ repo, config: { ...loadConfig({ PUBLIC_URL: "http://api.test" }), uploadDir } });
+    const { body } = await request(antigo).get("/posts");
+    assert.equal(body[0].image_url, "http://api.test/files/antiga.jpg");
+    assert.equal("image_width" in body[0] || "image_height" in body[0], false);
   });
 
   test("recusa arquivo que não é imagem (mesmo com content-type falso) e post sem autor", async () => {

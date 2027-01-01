@@ -18,7 +18,7 @@ flowchart LR
 
 | Método | Rota | Resposta |
 |---|---|---|
-| GET | /posts?before=&limit= | posts do mais recente, com `image_url` |
+| GET | /posts?before=&limit= | posts do mais recente, com `image_url` e, nas publicações feitas depois da #148, `image_width` e `image_height` (medidas do JPEG gerado, para a tela reservar o espaço) |
 | POST | /posts (multipart `image`) | 201 post; 400 com `errors[]` |
 | POST | /posts/:id/like | post atualizado; 404 |
 | GET | /files/:nome | JPEG (cache 30 dias) |

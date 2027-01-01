@@ -24,18 +24,22 @@ export function mergeFirstPage(feed, page) {
   return [...page].reverse().reduce((f, p) => upsert(f, p), feed);
 }
 
+/* Proporção guardada na publicação: o lugar da foto já nasce em pé ou deitado. Sem as medidas (publicação antiga), vale o quadrado do CSS (#148) */
+const formaDaFoto = ({ image_width: largura, image_height: altura }) =>
+  (largura > 0 && altura > 0 ? { "--forma": `${largura} / ${altura}` } : undefined);
+
 /* Foto do post; se o arquivo não vier (o servidor gratuito perde as fotos ao reiniciar), um aviso ocupa o mesmo espaço (#146) */
 function Foto({ post }) {
   const [falhou, setFalhou] = useState(false);
   if (falhou) {
     return (
-      <div className="photo sem-foto">
+      <div className="photo sem-foto" style={formaDaFoto(post)}>
         <Icon name="image" size={32} />
         <p>Esta foto não está mais guardada</p>
       </div>
     );
   }
-  return <img className="photo" src={post.image_url} alt={`Foto de ${post.author}${post.description ? `: ${post.description}` : ""}`} loading="lazy" width="560" onError={() => setFalhou(true)} />;
+  return <img className="photo" style={formaDaFoto(post)} src={post.image_url} alt={`Foto de ${post.author}${post.description ? `: ${post.description}` : ""}`} loading="lazy" width="560" onError={() => setFalhou(true)} />;
 }
 
 /* Cartão de espera: a forma de um post, no lugar onde o primeiro vai aparecer. O leitor de tela lê só o aviso (#145) */

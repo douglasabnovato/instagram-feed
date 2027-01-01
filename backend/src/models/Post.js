@@ -1,4 +1,4 @@
-/* Post do feed: autor, local, descrição, hashtags, imagem e curtidas */
+/* Post do feed: autor, local, descrição, hashtags, imagem com as medidas e curtidas */
 const mongoose = require("mongoose");
 
 const PostSchema = new mongoose.Schema({
@@ -7,6 +7,8 @@ const PostSchema = new mongoose.Schema({
   description: String,
   hashtags: String,
   image: { type: String, required: true },
+  imageWidth: Number,
+  imageHeight: Number,
   likes: { type: Number, default: 0, min: 0 },
 }, { timestamps: true });
 
