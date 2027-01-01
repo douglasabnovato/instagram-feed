@@ -36,6 +36,10 @@ section#post-list .avatar {
 }
 
 section#post-list .user-info { display: flex; flex-direction: column; min-width: 0; }
+/* Nome, local, texto ou hashtag sem espaço quebra a linha: o cartão esconde a sobra e cortaria o texto (#116) */
+section#post-list .user-info,
+section#post-list .description,
+section#post-list .tags li { overflow-wrap: anywhere; }
 section#post-list .author { font-weight: 700; }
 section#post-list .meta { font-size: 13px; color: var(--texto-suave); }
 
